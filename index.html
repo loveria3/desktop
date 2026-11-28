@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI교육 소식 알리미</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800&display=swap">
+<style>
+/* VOICE 편하고 간결한 아침 알리미
+   IDEA 손에 쥔 소식 수첩
+   PICTURE 기사 카드 목록 자체
+   COLOUR 진한 초록 머리, 회녹색 바탕, 주황 단추
+   TYPE Pretendard 한 가지, 네 가지 크기 */
+:root{--bg:#f4f6f1;--green:#14532d;--green2:#166534;--leaf:#dcfce7;--leafInk:#166534;--orange:#f59e0b;--ink:#1f2937;--gray:#6b7280;--line:#e5e7eb;--red:#dc2626;--redBg:#fee2e2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Pretendard Variable","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:80px}
+header{background:var(--green);color:#fff;padding:22px 18px 18px;border-radius:0 0 22px 22px}
+header h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.3px}
+.last{font-size:13px;opacity:.8;margin:4px 0 14px}
+.searchBtn{width:100%;height:48px;border:0;border-radius:14px;background:var(--orange);color:#1f2937;font:inherit;font-size:17px;font-weight:800;cursor:pointer}
+.searchBtn:disabled{opacity:.6}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;padding:12px 14px;background:var(--bg)}
+.tab{flex:1;height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.tab.on{background:var(--green);border-color:var(--green);color:#fff}
+.tab .n{display:inline-block;min-width:22px;margin-left:4px;padding:0 6px;border-radius:99px;background:rgba(0,0,0,.08);font-size:13px}
+.tab.on .n{background:rgba(255,255,255,.22)}
+main{padding:0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.card h3{margin:0 0 4px;font-size:17px;font-weight:800;line-height:1.4}
+.card h3 a{color:inherit;text-decoration:none}
+.meta{font-size:13px;color:var(--gray)}
+.tags{margin:8px 0 12px;display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;background:var(--leaf);color:var(--leafInk);padding:2px 10px;border-radius:99px}
+.row{display:flex;gap:8px}
+.btn{flex:1;height:44px;border:0;border-radius:12px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.keep{background:var(--green2);color:#fff}
+.toss{background:#e5e7eb;color:#374151}
+.toss.sure{background:var(--red);color:#fff}
+.find,.memo,.addIn{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+.find{margin-bottom:12px}
+.memo{min-height:64px;resize:vertical;margin-bottom:8px}
+.empty{border:2px dashed #cbd5c0;border-radius:16px;padding:36px 16px;text-align:center;color:var(--gray)}
+.box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.box h2{margin:0 0 10px;font-size:17px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pill{display:inline-flex;align-items:center;gap:4px;background:var(--leaf);color:var(--leafInk);padding:4px 4px 4px 12px;border-radius:99px;font-size:15px}
+.pill.red{background:var(--redBg);color:var(--red)}
+.pill button{width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:16px;cursor:pointer}
+.addRow{display:flex;gap:8px}
+.addRow .btn{flex:0 0 72px;background:var(--green2);color:#fff}
+.sample{font-size:13px;color:var(--gray);text-align:center;margin:4px 0 12px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#111;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:.25s;max-width:90vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.pinWrap{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,83,45,.35)}
+.pinWrap[hidden]{display:none}
+.pinBox{width:100%;max-width:320px;background:#fff;border-radius:20px;padding:24px 20px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.pinBox h2{margin:0 0 6px;font-size:20px;color:var(--green)}
+.pinIn{width:100%;height:52px;margin-top:14px;border:2px solid var(--line);border-radius:12px;text-align:center;font:inherit;font-size:24px;letter-spacing:10px}
+.pinErr{min-height:20px;margin:8px 0;font-size:14px;color:var(--red)}
+.pinOk{width:100%}
+.netErr{color:var(--red);border-color:#fca5a5;margin-bottom:12px}
+.repin{width:100%;margin:4px 0 12px}
+.spin{display:inline-block;width:16px;height:16px;margin-right:8px;vertical-align:-3px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:2s}}
+/* ===== 반응형: 휴대폰 → 태블릿 → 컴퓨터 ===== */
+.list{display:grid;gap:12px;margin-bottom:12px}
+.list .card{margin:0;display:flex;flex-direction:column}
+.list .card .row{margin-top:auto}
+.kwGrid{display:grid;gap:12px;margin-bottom:12px}
+.kwGrid .box{margin:0}
+@media(max-width:380px){
+  .tabs{gap:4px;padding:10px}
+  .tab{font-size:13px}
+  .tab .n{min-width:18px;padding:0 4px;margin-left:2px}
+  main{padding:0 10px}
+}
+@media(min-width:720px){
+  .app{max-width:960px}
+  header{display:grid;grid-template-columns:1fr auto;column-gap:20px;align-items:center;padding:26px 28px}
+  header h1{font-size:26px}
+  .last{margin:4px 0 0}
+  .searchBtn{grid-column:2;grid-row:1/3;width:220px}
+  .tabs{padding:16px 20px}
+  .tab{flex:0 1 200px}
+  main{padding:0 20px}
+  .list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kwGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .find{max-width:420px}
+  .repin{max-width:260px}
+}
+@media(min-width:1100px){
+  .app{max-width:1200px}
+  .list{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .kwGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>AI교육 소식 알리미</h1>
+    <div class="last" id="last">마지막 검색: 아직 없음</div>
+    <button class="searchBtn" id="searchBtn">🔍 지금 검색</button>
+  </header>
+  <nav class="tabs">
+    <button class="tab on" data-tab="new">🆕 새로<span class="n" id="nNew">0</span></button>
+    <button class="tab" data-tab="kept">⭐ 보관함<span class="n" id="nKept">0</span></button>
+    <button class="tab" data-tab="kw">⚙ 키워드<span class="n" id="nKw">0</span></button>
+  </nav>
+  <main id="view"></main>
+</div>
+<div id="toast"></div>
+
+<div id="pinWrap" class="pinWrap" hidden>
+  <form class="pinBox" id="pinForm">
+    <h2>🔒 PIN 넣기</h2>
+    <p class="meta">숫자 4자리를 넣어 주세요.<br>이 기기가 기억해서 다음부터는 묻지 않아요.</p>
+    <input id="pinIn" class="pinIn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="● ● ● ●">
+    <div class="pinErr" id="pinErr"></div>
+    <button class="btn keep pinOk" id="pinOk" type="submit">확인</button>
+  </form>
+</div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzHGia1tuU4vPRh9HBHpnXyAuKPmxavrkKUCJ_WtAHDaosh2vl7bRIBuYkYOAw93dOB/exec';
+{
+const PIN_KEY = 'aiNewsPIN';
+const getPin = () => { try { return localStorage.getItem(PIN_KEY) || ''; } catch(e){ return memPin; } };
+const setPin = p => { memPin = p; try { p ? localStorage.setItem(PIN_KEY,p) : localStorage.removeItem(PIN_KEY); } catch(e){} };
+let memPin = '';
+
+// ===== 서버에 부탁하기 (목록 · 검색 · 보관 · 버림 · 키워드저장) =====
+// headers 없이 body만 보내요 (앱스크립트가 받을 수 있게)
+async function ask(부탁, 내용={}){
+  const res = await fetch(API_URL, { method:'POST', body: JSON.stringify({ 부탁, PIN:getPin(), ...내용 }) });
+  const text = await res.text();
+  try { return JSON.parse(text); }
+  catch(e){
+    // JSON이 아니면 서버 안에서 오류가 난 것 → 오류 글을 뽑아서 보여 주기
+    const why = text.replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi,' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,160);
+    const err = new Error(why || '알 수 없는 오류'); err.server = true; throw err;
+  }
+}
+
+// ===== 화면 =====
+let state = {성공:true, 기사:[], 키워드:{키워드:[],꼭:[],빼는:[]}, 마지막검색:''};
+let tab = 'new', findText = '', loading = true;
+const $ = id => document.getElementById(id);
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SPIN = '<span class="spin"></span>잠시만요';
+// 연결이 안 될 때 이유를 알려 주기
+const inFrame = (()=>{ try { return window.top !== window.self; } catch(e){ return true; } })();
+const NET_MSG = inFrame
+  ? '미리보기 창에서는 서버에 연결할 수 없어요. 검색함 폴더의 index.html을 크롬에서 열어 주세요'
+  : '서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 해 보세요';
+function netFail(err){
+  const msg = (err && err.server) ? '서버 안에서 오류가 났어요: ' + err.message : NET_MSG;
+  toast((err && err.server) ? '서버 안에서 오류가 났어요' : (inFrame ? '미리보기 창에서는 연결할 수 없어요' : '서버에 연결하지 못했어요'));
+  if(!$('pinWrap').hidden){ $('pinErr').textContent = msg; return; }
+  loading = false; draw();
+  $('view').insertAdjacentHTML('afterbegin', `<div class="empty netErr">⚠ ${esc(msg)}</div>`);
+}
+
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),1800); }
+
+function apply(r){
+  if(!r || !r.성공){ toast((r && r.메시지) || '잠시 문제가 생겼어요. 다시 해 보세요'); return false; }
+  state = r; draw(); return true;
+}
+
+// 단추를 누르는 동안: 빙글 도는 표시 + '잠시만요'
+async function busy(btn, job){
+  const old = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = SPIN;
+  try { return await job(); }
+  catch(err){ netFail(err); }
+  finally { if(btn.isConnected){ btn.disabled = false; btn.innerHTML = old; } }
+}
+
+function card(a, kept){
+  return `<div class="card">
+    <h3><a href="${esc(a.링크)}" target="_blank" rel="noopener">${esc(a.제목)}</a></h3>
+    <div class="meta">${esc(a.언론사)} · ${esc(a.날짜)}</div>
+    <div class="tags"><span class="tag">#${esc(a.키워드)}</span></div>
+    ${kept
+      ? `<textarea class="memo" data-memo="${esc(a.ID)}" placeholder="메모를 적어 보세요">${esc(a.메모)}</textarea>
+         <div class="row"><button class="btn keep" data-save="${esc(a.ID)}">메모 저장</button><button class="btn toss" data-remove="${esc(a.ID)}">🗑 삭제</button></div>`
+      : `<div class="row"><button class="btn keep" data-keep="${esc(a.ID)}">⭐ 보관</button><button class="btn toss" data-toss="${esc(a.ID)}">버림</button></div>`}
+  </div>`;
+}
+const emptyBox = msg => `<div class="empty">${msg}</div>`;
+
+function pillBox(title, key, red){
+  const list = state.키워드[key]||[];
+  return `<div class="box"><h2>${title}</h2>
+    <div class="pills">${list.map((w,i)=>`<span class="pill${red?' red':''}">${esc(w)}<button aria-label="${esc(w)} 지우기" data-del="${key}:${i}">×</button></span>`).join('') || '<span class="meta">아직 없어요</span>'}</div>
+    <div class="addRow"><input class="addIn" id="in-${key}" placeholder="낱말 입력"><button class="btn" data-add="${key}">추가</button></div>
+  </div>`;
+}
+
+function draw(){
+  const news = state.기사.filter(a=>a.상태==='새로');
+  const kept = state.기사.filter(a=>a.상태==='보관');
+  $('nNew').textContent = news.length;
+  $('nKept').textContent = kept.length;
+  $('nKw').textContent = (state.키워드.키워드||[]).length;
+  $('last').textContent = '마지막 검색: ' + (state.마지막검색 || '아직 없음');
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on', b.dataset.tab===tab));
+  let html = '';
+  if(loading){
+    html = `<div class="empty">${SPIN}</div>`;
+  } else if(tab==='new'){
+    html = news.length ? `<div class="list">${news.map(a=>card(a,false)).join('')}</div>` : emptyBox('위의 🔍 지금 검색을 눌러 보세요');
+  } else if(tab==='kept'){
+    const q = findText.trim();
+    const list = kept.filter(a=>!q || (a.제목+a.언론사+a.키워드+a.메모).includes(q));
+    html = `<input class="find" id="find" placeholder="🔎 보관한 기사 찾기" value="${esc(findText)}">`
+      + (list.length ? `<div class="list">${list.map(a=>card(a,true)).join('')}</div>` : emptyBox(kept.length ? '찾는 기사가 없어요' : '위의 🔍 지금 검색을 눌러 보세요'));
+  } else {
+    html = '<div class="kwGrid">' + pillBox('🔑 키워드','키워드') + pillBox('✅ 꼭 들어갈 말','꼭') + pillBox('🚫 빼는 말','빼는',true) + '</div>'
+      + '<button class="btn toss repin" id="repin">🔒 PIN 다시 넣기</button>';
+  }
+  $('view').innerHTML = html;
+  const f = $('find');
+  if(f) f.addEventListener('input', e=>{ findText=e.target.value; const pos=e.target.selectionStart; draw(); const g=$('find'); g.focus(); g.setSelectionRange(pos,pos); });
+}
+
+// ===== PIN 상자 =====
+function showPin(msg){
+  $('pinErr').textContent = msg || '';
+  $('pinIn').value = '';
+  $('pinWrap').hidden = false;
+  setTimeout(()=>$('pinIn').focus(), 50);
+}
+$('pinForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const p = $('pinIn').value.trim();
+  if(!/^\d{4}$/.test(p)){ $('pinErr').textContent = '숫자 4자리를 넣어 주세요'; return; }
+  setPin(p);
+  await busy($('pinOk'), async ()=>{
+    const r = await ask('목록');
+    if(r && r.성공){ $('pinWrap').hidden = true; loading = false; state = r; draw(); toast('반가워요! 이 기기가 PIN을 기억할게요'); }
+    else { setPin(''); $('pinErr').textContent = (r && r.메시지) || 'PIN이 맞지 않아요. 다시 넣어 주세요'; $('pinIn').value=''; $('pinIn').focus(); }
+  });
+});
+
+// ===== 단추 누르기 =====
+document.querySelector('.tabs').addEventListener('click', e=>{
+  const b = e.target.closest('.tab'); if(!b) return;
+  tab = b.dataset.tab; draw(); window.scrollTo({top:0});
+});
+
+$('searchBtn').addEventListener('click', ()=>busy($('searchBtn'), async ()=>{
+  const before = new Set(state.기사.map(a=>a.ID));
+  if(apply(await ask('검색'))){
+    const added = state.기사.filter(a=>!before.has(a.ID)).length;
+    toast(added ? `새 기사 ${added}개를 찾았어요` : '새 기사가 없어요');
+    tab = 'new'; draw();
+  }
+}));
+
+async function saveKeywords(kw){ return apply(await ask('키워드저장',{키워드:kw})); }
+
+$('view').addEventListener('click', e=>{
+  const t = e.target.closest('button'); if(!t) return;
+  const d = t.dataset;
+  if(t.id==='repin'){ showPin(); return; }
+  if(d.keep) return busy(t, async ()=>{ if(apply(await ask('보관',{ID:d.keep}))) toast('⭐ 보관함에 넣었어요'); });
+  if(d.toss) return busy(t, async ()=>{ if(apply(await ask('버림',{ID:d.toss}))) toast('버렸어요'); });
+  if(d.save){
+    const memo = document.querySelector(`[data-memo="${CSS.escape(d.save)}"]`).value;
+    return busy(t, async ()=>{ if(apply(await ask('보관',{ID:d.save, 메모:memo}))) toast('메모를 저장했어요'); });
+  }
+  if(d.remove){
+    // 실수 방지: 한 번 누르면 '정말 삭제?'로 바뀌고, 3초 안에 한 번 더 누르면 삭제
+    if(!t.classList.contains('sure')){
+      t.classList.add('sure'); t.textContent = '정말 삭제?';
+      setTimeout(()=>{ if(t.isConnected && !t.disabled){ t.classList.remove('sure'); t.textContent='🗑 삭제'; } }, 3000);
+      return;
+    }
+    return busy(t, async ()=>{ if(apply(await ask('버림',{ID:d.remove}))) toast('보관함에서 삭제했어요'); });
+  }
+  if(d.del){
+    const [key,i] = d.del.split(':');
+    const kw = JSON.parse(JSON.stringify(state.키워드)); kw[key].splice(+i,1);
+    return busy(t, async ()=>{ if(await saveKeywords(kw)) toast('지웠어요'); });
+  }
+  if(d.add) return addWord(d.add, t);
+});
+
+function addWord(key, btn){
+  const inp = $('in-'+key); const w = inp.value.trim();
+  if(!w){ toast('낱말을 먼저 적어 주세요'); inp.focus(); return; }
+  if(state.키워드[key].includes(w)){ toast('이미 있는 낱말이에요'); return; }
+  const kw = JSON.parse(JSON.stringify(state.키워드)); kw[key].push(w);
+  return busy(btn || document.querySelector(`[data-add="${key}"]`), async ()=>{
+    if(await saveKeywords(kw)){ toast(`'${w}' 추가했어요`); const n=$('in-'+key); if(n) n.focus(); }
+  });
+}
+$('view').addEventListener('keydown', e=>{
+  if(e.key==='Enter' && e.target.classList.contains('addIn')){ e.preventDefault(); addWord(e.target.id.slice(3)); }
+});
+
+// ===== 처음 열 때 =====
+draw();
+if(!getPin()){ showPin(); }
+else {
+  ask('목록').then(r=>{
+    if(r && r.성공){ loading = false; state = r; draw(); }
+    else { setPin(''); showPin((r && r.메시지) || 'PIN을 다시 넣어 주세요'); }
+  }).catch(netFail);
+}
+}
+</script>
+</body>
+</html>
